@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Nervous System of Hexapoda</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+/* CORE SETUP */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #020617; /* Deepest Slate/Black */
+    background-image: radial-gradient(circle at 50% 50%, #1e293b 0%, #020617 100%);
+    display: grid;
+    gap: 40px;
+    grid-template-columns: 1fr;
+    margin: 0;
+    min-height: 100vh;
+    padding: 0;
+    place-items: center;
+    font-family: 'Lato', sans-serif;
+    overflow-x: hidden;
+    color: #e2e8f0; 
+}
+
+/* ----------------------------------------------------
+   LOADING & INTRO SCREENS
+   ---------------------------------------------------- */
+#loading-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #020617;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 1s ease-out;
+}
+
+.spinner-box {
+    width: 120px;
+    height: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.circle-border {
+    width: 100px;
+    height: 100px;
+    padding: 3px;
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: linear-gradient(0deg, rgba(56,189,248,0.1) 33%, rgba(56,189,248,1) 100%);
+    animation: spin3D 1.8s linear 0s infinite;
+}
+
+.circle-core {
+    width: 100%;
+    height: 100%;
+    background-color: #020617;
+    border-radius: 50%;
+}
+
+@keyframes spin3D {
+    from { transform: rotate3d(0.5, 0.5, 0.5, 360deg); }
+    to { transform: rotate3d(0deg); }
+}
+
+.loading-text {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    letter-spacing: 4px;
+    color: #38bdf8;
+    text-transform: uppercase;
+    animation: pulseText 2s infinite;
+}
+
+@keyframes pulseText {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+}
+
+#intro-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #020617;
+    background-image: radial-gradient(circle at 50% 50%, #1e293b 0%, #020617 100%);
+    z-index: 9998;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.intro-card {
+    background: rgba(30, 41, 59, 0.4);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 60px 80px;
+    border-radius: 24px;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    box-shadow: 0 0 80px rgba(56, 189, 248, 0.1);
+    transform: translateY(30px);
+    opacity: 0;
+    animation: introFadeUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes introFadeUp {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.intro-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 56px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 15px;
+    background: linear-gradient(135deg, #f8fafc 0%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.intro-details {
+    font-size: 24px;
+    color: #cbd5e1;
+    margin-bottom: 50px;
+    line-height: 1.6;
+    font-weight: 300;
+}
+
+.start-btn {
+    background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+    color: white;
+    border: none;
+    padding: 18px 50px;
+    font-size: 20px;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(14, 165, 233, 0.4);
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.start-btn:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(14, 165, 233, 0.6);
+}
+
+.start-btn:active {
+    transform: translateY(1px);
+}
+
+#main-content {
+    display: none;
+    width: 100%;
+    gap: 40px;
+    grid-template-columns: 1fr;
+    place-items: center;
+    padding: 40px 0;
+}
+
+/* ----------------------------------------------------
+   SLIDE & 3D IMAGE STYLES
+   ---------------------------------------------------- */
+
+.slide-container {
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    height: 720px;
+    justify-content: center;
+    overflow: visible; /* Changed to visible to allow 3D elements to pop out */
+    padding: 60px;
+    position: relative;
+    width: 1280px;
+    transition: transform 0.3s ease;
+}
+
+/* 3D IMAGE STYLING */
+.img-3d-wrapper {
+    perspective: 1000px; /* Essential for 3D effect */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+.img-3d {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 16px;
+    /* The 3D Transform */
+    transform: rotateY(-15deg) rotateX(5deg) scale(0.95);
+    box-shadow: -20px 20px 40px rgba(0, 0, 0, 0.6), 
+                -5px 5px 10px rgba(0,0,0,0.4);
+    transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+/* Hover Effect: Brings image flat and forward */
+.slide-container:hover .img-3d {
+    transform: rotateY(0deg) rotateX(0deg) scale(1.05);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    z-index: 10;
+    border-color: rgba(56, 189, 248, 0.8);
+}
+
+/* Typography Updates */
+h1, h2, h3 {
+    color: #f8fafc;
+    font-family: 'Montserrat', sans-serif;
+    margin: 0;
+}
+
+h1 { font-size: 64px; font-weight: 700; letter-spacing: -1px; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+h2.slide-title { 
+    font-size: 48px; 
+    font-weight: 600; 
+    margin-bottom: 30px; 
+    color: #f1f5f9; 
+    border-left: 6px solid #38bdf8;
+    padding-left: 20px; 
+}
+h3 { font-size: 24px; font-weight: 600; color: #38bdf8; margin-bottom: 12px; }
+
+p, li {
+    color: #cbd5e1;
+    font-size: 22px; /* Adjusted size for detailed text */
+    line-height: 1.5;
+    margin-bottom: 15px;
+}
+
+ul { margin: 0; padding-left: 25px; }
+li { margin-bottom: 15px; }
+
+/* Layout Helpers */
+.two-column { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 60px; width: 100%; height: 100%; align-items: center; }
+.content-area { display: flex; flex-direction: column; flex-grow: 1; width: 100%; justify-content: center; }
+
+/* Slide Specific Layouts */
+.bleed-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 40px;
+    align-items: center;
+}
+
+/* Full Background Layout */
+.full-bg-image { background-size: cover; background-position: center; position: relative; }
+.full-bg-image::before { content: ''; position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(2, 6, 23, 0.8); z-index: 1; }
+.full-bg-image .content-overlay { position: relative; z-index: 2; text-align: center; color: white; max-width: 900px; }
+
+/* Animations */
+@keyframes fadeInUp { from { opacity: 0; transform: translate3d(0, 40px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes fadeInLeft { from { opacity: 0; transform: translate3d(-50px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes fadeInRight { from { opacity: 0; transform: translate3d(50px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes zoomIn { from { opacity: 0; transform: scale3d(0.8, 0.8, 0.8); } to { opacity: 1; transform: scale3d(1, 1, 1); } }
+
+.anim-fade-up, .anim-fade-left, .anim-fade-right, .anim-zoom, .stagger-list li, .slide-title { opacity: 0; }
+.active .anim-fade-up { animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.active .anim-fade-left { animation: fadeInLeft 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.active .anim-fade-right { animation: fadeInRight 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.active .anim-zoom { animation: zoomIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.active .slide-title { animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.active .stagger-list li { animation: fadeInLeft 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.active .stagger-list li:nth-child(1) { animation-delay: 0.2s; }
+.active .stagger-list li:nth-child(2) { animation-delay: 0.4s; }
+.active .stagger-list li:nth-child(3) { animation-delay: 0.6s; }
+.active .stagger-list li:nth-child(4) { animation-delay: 0.8s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+
+    </style>
+</head>
+<body>
+
+<!-- 1. LOADING SCREEN -->
+<div id="loading-screen">
+    <div class="spinner-box">
+        <div class="circle-border">
+            <div class="circle-core"></div>
+        </div>
+    </div>
+    <div class="loading-text">Initialising System...</div>
+</div>
+
+<!-- 2. INTRO SCREEN -->
+<div id="intro-screen">
+    <div class="intro-card">
+        <h1 class="intro-name">Fariha Imam</h1>
+        <div class="intro-details">
+            Roll No.7<br>
+            BS Zoology ( 1st Semester )
+        </div>
+        <button class="start-btn" onclick="startPresentation()">Start Slide</button>
+    </div>
+</div>
+
+<!-- 3. MAIN CONTENT -->
+<div id="main-content">
+    
+    <!-- Slide 1: Introduction -->
+    <div class="slide-container full-bg-image" id="slide1" style="background-image: url('https://res.cloudinary.com/dtx8hi2qz/image/upload/v1767805245/1_npfqdk.png');">
+        <div class="content-overlay anim-zoom">
+            <h1 class="anim-fade-up delay-200">Introduction</h1>
+            <p class="anim-fade-up delay-300" style="font-size: 28px; margin-top: 30px;">The nervous system of insects (Hexapoda) is highly developed and works very efficiently.</p>
+            <p class="anim-fade-up delay-300">It acts like a fast control center that helps the insect respond quickly to its surroundings, coordinate body movements, and survive in different environments.</p>
+        </div>
+    </div>
+
+    <!-- Slide 2: Major Divisions -->
+    <div class="slide-container" id="slide2">
+        <h2 class="slide-title">Major Divisions</h2>
+        <div class="two-column">
+            <div class="anim-fade-left">
+                <p>The insect nervous system is organized into three main parts, each with a specific job:</p>
+                <ul class="stagger-list" style="list-style: none;">
+                    <li><i class="fa-solid fa-circle-dot" style="color:#38bdf8;"></i> <strong>Central Nervous System (CNS):</strong> The main command center (Brain and Spinal Cord equivalent).</li>
+                    <li><i class="fa-solid fa-circle-dot" style="color:#38bdf8;"></i> <strong>Peripheral Nervous System (PNS):</strong> Nerves that connect the body and senses to the command center.</li>
+                    <li><i class="fa-solid fa-circle-dot" style="color:#38bdf8;"></i> <strong>Visceral Nervous System:</strong> Controls internal organs like the stomach and heart automatically.</li>
+                </ul>
+            </div>
+            <div class="img-3d-wrapper anim-fade-right delay-200">
+                <img class="img-3d" src="https://res.cloudinary.com/dtx8hi2qz/image/upload/v1767805245/2_azfh6d.png" alt="Major divisions">
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: CNS - Brain -->
+    <div class="slide-container bleed-layout" id="slide3">
+        <div class="anim-fade-left">
+            <h2 class="slide-title">Central Nervous System – Brain</h2>
+            <p>The brain is the main processing center, located in the head above the food pipe (esophagus). It is divided into three sections:</p>
+            <ul class="stagger-list" style="list-style: none;">
+                <li><strong>Protocerebrum:</strong> The largest part. It handles vision (eyes) and has 'mushroom bodies' which are important for learning and memory.</li>
+                <li><strong>Deutocerebrum:</strong> The middle part. It receives signals from the antennae to help the insect smell and touch.</li>
+                <li><strong>Tritocerebrum:</strong> The smallest part. It connects the brain to the rest of the body and controls the mouth.</li>
+            </ul>
+        </div>
+        <div class="img-3d-wrapper anim-fade-right">
+            <img class="img-3d" src="https://res.cloudinary.com/dtx8hi2qz/image/upload/v1767805243/3_qzbbod.png" alt="Brain anatomy">
+        </div>
+    </div>
+
+    <!-- Slide 4: Sub-esophageal Ganglion -->
+    <div class="slide-container" id="slide4">
+        <h2 class="slide-title">Sub-esophageal Ganglion</h2>
+        <div class="two-column">
+            <div class="anim-fade-left">
+                <p>This is a nerve center located just below the food pipe (esophagus).</p>
+                <p>It acts like a helper to the brain. Its main job is to control the mouthparts for eating, manage the salivary glands, and move muscles in the neck and head.</p>
+            </div>
+            <div class="img-3d-wrapper anim-zoom delay-200">
+                <img class="img-3d" src="https://res.cloudinary.com/dtx8hi2qz/image/upload/v1767805245/4_rbzww1.png" alt="Sub-esophageal ganglion">
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Ventral Nerve Cord -->
+    <div class="slide-container" id="slide5">
+        <h2 class="slide-title">Ventral Nerve Cord</h2>
+        <div class="two-column">
+            <div class="anim-fade-left">
+                <p>This acts like the insect's spinal cord, running along the belly side. It is a double cord containing nerve centers called 'ganglia'.</p>
+                <ul class="stagger-list" style="list-style: none;">
+                    <li><strong>Thoracic ganglia:</strong> Located in the chest area. They control movement for the legs and wings.</li>
+                    <li><strong>Abdominal ganglia:</strong> Located in the belly area. They manage digestion, breathing, and reproduction.</li>
+                </ul>
+                <p style="margin-top: 20px; font-style: italic;">Note: In advanced insects, these separate centers often fuse together.</p>
+            </div>
+            <div class="img-3d-wrapper anim-fade-right delay-200">
+                <img class="img-3d" src="https://res.cloudinary.com/dtx8hi2qz/image/upload/v1767805243/5_rane5k.png" alt="Ventral nerve cord">
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Peripheral Nervous System -->
+    <div class="slide-container" id="slide6">
+        <h2 class="slide-title">Peripheral Nervous System (PNS)</h2>
+        <div class="two-column">
+            <div class="anim-fade-left">
+                <p>This system connects the outside world to the insect's brain.</p>
+                <p><strong>Sensory Nerves</strong> carry messages from:</p>
+                <ul class="stagger-list" style="list-style: none; margin-bottom: 20px;">
+                    <li><i class="fa-solid fa-check" style="color:#38bdf8;"></i> Antennae (Smell/Touch)</li>
+                    <li><i class="fa-solid fa-check" style="color:#38bdf8;"></i> Eyes (Vision)</li>
+                    <li><i class="fa-solid fa-check" style="color:#38bdf8;"></i> Sensilla (Sensory Hairs)</li>
+                </ul>
+                <p><strong>Motor Nerves</strong> carry commands from the brain to the muscles, telling them to move.</p>
+            </div>
+            <div class="img-3d-wrapper anim-fade-right delay-200">
+                <img class="img-3d" src="https://res.cloudinary.com/dtx8hi2qz/image/upload/v1767805244/6_r5m7fe.png" alt="PNS diagram">
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Visceral / Autonomic System -->
+    <div class="slide-container" id="slide7">
+        <h2 class="slide-title">Visceral / Autonomic Nervous System</h2>
+        <div class="two-column">
+            <div class="anim-fade-left">
+                <p>This system works automatically without the insect thinking about it (involuntary).</p>
+                <p>It keeps the insect alive by regulating:</p>
+                <ul class="stagger-list" style="list-style: none;">
+                    <li>The Heart (Dorsal Vessel)</li>
+                    <li>The Gut (Digestion)</li>
+                    <li>Endocrine Glands (Hormones)</li>
+                </ul>
+                <p style="font-size: 18px; color:#94a3b8; margin-top:10px;">It includes three subsystems: Stomatogastric, Ventral Visceral, and Caudal Visceral.</p>
+            </div>
+            <div class="img-3d-wrapper anim-fade-right delay-200">
+                <img class="img-3d" src="https://res.cloudinary.com/dtx8hi2qz/image/upload/v1767805244/7_jpgr6v.png" alt="Visceral system">
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Important Features -->
+    <div class="slide-container" id="slide8">
+        <h2 class="slide-title">Important Features</h2>
+        <div class="two-column">
+            <div class="anim-fade-left">
+                <ul class="stagger-list" style="list-style: none;">
+                    <li><i class="fa-solid fa-bolt" style="color:#38bdf8;"></i> <strong>Reflex Actions:</strong> Each nerve center (ganglion) can control movement on its own, allowing reactions without the brain.</li>
+                    <li><i class="fa-solid fa-person-running" style="color:#38bdf8;"></i> <strong>Independent Movement:</strong> An insect can walk or move even if the brain is disconnected.</li>
+                    <li><i class="fa-solid fa-stopwatch" style="color:#38bdf8;"></i> <strong>Speed:</strong> The system is built for fast coordination and quick response to danger.</li>
+                    <li><i class="fa-solid fa-brain" style="color:#38bdf8;"></i> <strong>Memory:</strong> 'Mushroom bodies' in the brain act like a hard drive for learning.</li>
+                </ul>
+            </div>
+            <div class="img-3d-wrapper anim-fade-right delay-200">
+                <img class="img-3d" src="https://res.cloudinary.com/dtx8hi2qz/image/upload/v1767805245/8_an6jc2.png" alt="Features">
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: Conclusion -->
+    <div class="slide-container full-bg-image" id="slide9" style="background-image: url('https://res.cloudinary.com/dtx8hi2qz/image/upload/v1767805244/9_mqjuyr.png');">
+        <div class="content-overlay anim-zoom">
+            <h2 class="anim-fade-up">Conclusion</h2>
+            <div class="anim-fade-up delay-300" style="margin-top: 30px; background: rgba(0,0,0,0.6); padding: 40px; border-radius: 20px;">
+                <p>To sum up, the insect nervous system is an amazing example of biological engineering.</p>
+                <p>It is efficient, organized, and adaptable, allowing insects to survive, move precisely, and perform complex behaviors.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // 1. Loading & Intro Logic
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const loader = document.getElementById('loading-screen');
+            const intro = document.getElementById('intro-screen');
+            
+            loader.style.opacity = '0';
+            
+            setTimeout(() => {
+                loader.style.display = 'none';
+                intro.style.display = 'flex';
+            }, 1000); 
+        }, 5000);
+    });
+
+    // 2. Start Slide Logic
+    function startPresentation() {
+        const intro = document.getElementById('intro-screen');
+        const main = document.getElementById('main-content');
+        
+        intro.style.opacity = '0';
+        intro.style.transition = 'opacity 0.8s ease';
+        
+        setTimeout(() => {
+            intro.style.display = 'none';
+            main.style.display = 'grid';
+            triggerObserver();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 800);
+    }
+
+    // 3. Animation Observer
+    function triggerObserver() {
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.3
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.slide-container').forEach(slide => {
+            observer.observe(slide);
+        });
+    }
+</script>
+
+</body>
+</html>
